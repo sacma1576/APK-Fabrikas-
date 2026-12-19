@@ -2,11 +2,30 @@ name: APK Yap
 on:
   push:
   workflow_dispatch:
+    inputs:
+      app_name:
+        description: Uygulama adı
+        default: Uygulamam
+      orientation:
+        description: Ekran yönü
+        type: choice
+        options:
+          - portrait
+          - landscape
+          - unspecified
+        default: portrait
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Secimleri uygula
+        env:
+          APP_NAME: ${{ inputs.app_name || 'Uygulamam' }}
+          ORIENTATION: ${{ inputs.orientation || 'portrait' }}
+        run: |
+          sed -i "s|APPNAME_PLACEHOLDER|$APP_NAME|" app/src/main/AndroidManifest.xml
+          sed -i "s|ORIENTATION_PLACEHOLDER|$ORIENTATION|" app/src/main/AndroidManifest.xml
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
